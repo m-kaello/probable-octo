@@ -3,8 +3,10 @@
  */
 module.exports = {
   siteMetadata: {
-    title: `pocket-creative`,
-    siteUrl: `https://www.yourdomain.tld`,
+    title: "Pocket Creative",
+    siteUrl: "https://www.yourdomain.tld",
   },
-  plugins: [],
-}
+  plugins: [
+    "gatsby-plugin-postcss",
+  ],
+};
