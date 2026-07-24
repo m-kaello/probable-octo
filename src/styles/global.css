@@ -1,9 +1,100 @@
 @import "tailwindcss";
 
-html {
-  scroll-behavior: smooth;
+/* Responsive component scopes: keep edits inside one screen family. */
+@media (max-width: 767px) {
+  .screen-desktop,
+  .screen-tablet { display: none !important; }
 }
 
-[id] {
-  scroll-margin-top: 90px;
+@media (min-width: 768px) and (max-width: 1024px) {
+  .screen-desktop,
+  .screen-mobile { display: none !important; }
+}
+
+@media (min-width: 1025px) and (pointer: fine) {
+  .screen-tablet,
+  .screen-mobile { display: none !important; }
+}
+
+@media (min-width: 1025px) and (pointer: coarse) {
+  .screen-desktop,
+  .screen-mobile { display: none !important; }
+}
+
+@keyframes work-intro-arrow-bob {
+  0%, 24%, 100% { transform: translateY(0); }
+  62% { transform: translateY(92px); }
+}
+
+@keyframes tablet-service-fixed-fade-out {
+  0%, 8% { opacity: 1; }
+  62%, 100% { opacity: 0; }
+}
+
+.tablet-service-fixed--fade-out {
+  animation: tablet-service-fixed-fade-out 1000ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes tablet-service-lines-reverse-reveal {
+  0%, 10% { clip-path: inset(0 0 100% 0); }
+  62%, 100% { clip-path: inset(0 0 0 0); }
+}
+
+.tablet-service-lines--reverse-reveal {
+  animation: tablet-service-lines-reverse-reveal 1000ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.work-intro-arrow--desktop,
+.work-intro-arrow--tablet,
+.work-intro-arrow--mobile {
+  animation: work-intro-arrow-bob 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes mobile-talk-shadow-pulse {
+  0%, 63.33%, 100% { filter: drop-shadow(5px 7px 2px rgb(82 110 135 / 72%)); }
+  66.67%, 96.67% { filter: drop-shadow(0 0 0 rgb(82 110 135 / 0%)); }
+}
+
+.mobile-talk--shadow-pulse {
+  animation: mobile-talk-shadow-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes mobile-say-hello-circle-blink {
+  0%, 63.33%, 100% { opacity: 1; }
+  66.67%, 96.67% { opacity: 0; }
+}
+
+@keyframes mobile-say-hello-shadowless-blink {
+  0%, 63.33%, 100% { opacity: 0; }
+  66.67%, 96.67% { opacity: 1; }
+}
+
+.mobile-say-hello--circle {
+  animation: mobile-say-hello-circle-blink 1.5s ease-in-out infinite;
+}
+
+.mobile-say-hello--shadowless {
+  animation: mobile-say-hello-shadowless-blink 1.5s ease-in-out infinite;
+}
+
+.mobile-message--blue {
+  animation: mobile-say-hello-circle-blink 1.5s ease-in-out infinite;
+}
+
+.mobile-message--yellow {
+  animation: mobile-say-hello-shadowless-blink 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-intro-arrow--desktop,
+  .work-intro-arrow--tablet,
+  .work-intro-arrow--mobile,
+  .mobile-talk--shadow-pulse,
+  .mobile-say-hello--circle,
+  .mobile-say-hello--shadowless,
+  .mobile-message--blue,
+  .mobile-message--yellow { animation: none; }
+
+  .mobile-say-hello--shadowless,
+  .mobile-message--yellow { opacity: 0; }
 }
