@@ -51,12 +51,13 @@
 }
 
 @keyframes mobile-talk-shadow-pulse {
-  0%, 63.33%, 100% { filter: drop-shadow(5px 7px 2px rgb(82 110 135 / 72%)); }
-  66.67%, 96.67% { filter: drop-shadow(0 0 0 rgb(82 110 135 / 0%)); }
+  0%, 66.666% { filter: drop-shadow(5px 7px 2px rgb(82 110 135 / 72%)); }
+  66.667%, 99.999% { filter: drop-shadow(0 0 0 rgb(82 110 135 / 0%)); }
+  100% { filter: drop-shadow(5px 7px 2px rgb(82 110 135 / 72%)); }
 }
 
 .mobile-talk--shadow-pulse {
-  animation: mobile-talk-shadow-pulse 1.5s ease-in-out infinite;
+  animation: mobile-talk-shadow-pulse 1.5s linear infinite;
 }
 
 @keyframes mobile-say-hello-circle-blink {

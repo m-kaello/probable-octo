@@ -1,15 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import play from "../images/uil-play-circle.png";
-import beauty from "../images/Beauty Slider.png";
-import food from "../images/Food&Drink Slider.png";
-import product from "../images/Product Slider.png";
-import events from "../images/Events Slider.png";
-import crowdfunding from "../images/Crowdfunding Slider.png";
-import tvAds from "../images/Tv Ads Slider.png";
-import hr from "../images/HR Slider.png";
-import education from "../images/Education Slider.png";
-import explainers from "../images/Explainers Slider.png";
-import socialFirst from "../images/Social First Slider.png";
+import gatineau from "../images/Gatineau.mp4";
+import wraps from "../images/Wraps.mp4";
+import littleCooks from "../images/Little Cooks.mp4";
+import vida from "../images/Vida.mp4";
+import crowdfundingVideo from "../images/Crowdfunding.mp4";
+import tvAdsVideo from "../images/Tv Ads.mp4";
 import talkBlue from "../images/Lets Talk Hover Blue.png";
 import talkYellow from "../images/Lets Talk Hover Yellow.png";
 import talkCircleBlue from "../images/Lets Talk Circle Blue.png";
@@ -18,19 +14,19 @@ import previousArrow from "../images/Right arrow.png";
 import nextArrow from "../images/Right arrow (1).png";
 import mobilePreviousArrow from "../images/Left arrow blue.png";
 import mobileNextArrow from "../images/Right arrow blue.png";
-import mobileTalk from "../images/Lets Talk Mob Ani.png";
+import mobileTalkShadowless from "../images/Lets Talk Shadowless.png";
 
 const videos = [
-  { title: "Beauty", image: beauty },
-  { title: "Food&Drink", image: food },
-  { title: "Product", image: product },
-  { title: "Events", image: events },
-  { title: "Crowdfunding", image: crowdfunding },
-  { title: "Tv Ads", image: tvAds },
-  { title: "HR", image: hr },
-  { title: "Education", image: education },
-  { title: "Explainers", image: explainers },
-  { title: "Social First", image: socialFirst },
+  { title: "Beauty", video: gatineau },
+  { title: "Food&Drink", video: wraps },
+  { title: "Product", video: littleCooks },
+  { title: "Events", video: vida },
+  { title: "Crowdfunding", video: crowdfundingVideo },
+  { title: "Tv Ads", video: tvAdsVideo },
+  { title: "HR", video: gatineau },
+  { title: "Education", video: wraps },
+  { title: "Explainers", video: littleCooks },
+  { title: "Social First", video: vida },
 ];
 const portfolioItems = [...videos, { title: "View All", isViewAll: true }];
 
@@ -54,13 +50,77 @@ const DesktopArrowButton = ({ direction, onClick, disabled }) => {
   );
 };
 
+const PortfolioVideo = ({ className, src, title, isActive }) => {
+  const videoRef = useRef(null);
+  const [isMuted, setIsMuted] = useState(true);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return undefined;
+    if (typeof IntersectionObserver === "undefined") {
+      setIsVisible(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting && entry.intersectionRatio > 0.25),
+      { threshold: [0, 0.25] }
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (isActive && isVisible) {
+      video.play()?.catch(() => {});
+      return;
+    }
+
+    video.pause();
+    video.muted = true;
+    setIsMuted(true);
+  }, [isActive, isVisible]);
+
+  const toggleSound = () => {
+    const video = videoRef.current;
+    if (!video || !isActive || !isVisible) return;
+    const nextMuted = !isMuted;
+    video.volume = 1;
+    video.muted = nextMuted;
+    setIsMuted(nextMuted);
+    video.play()?.catch(() => {});
+  };
+
+  const restartVideo = (event) => {
+    if (!isActive || !isVisible) return;
+    event.currentTarget.currentTime = 0;
+    event.currentTarget.play()?.catch(() => {});
+  };
+
+  return (
+    <button
+      type="button"
+      className="block w-full cursor-pointer border-0 bg-transparent p-0"
+      aria-label={isMuted ? `Play ${title} video with sound` : `Mute ${title} video`}
+      aria-pressed={!isMuted}
+      onClick={toggleSound}
+    >
+      <video ref={videoRef} className={className} src={src} muted={isMuted} loop playsInline preload="metadata" onEnded={restartVideo} />
+    </button>
+  );
+};
+
 const PortfolioCarousel = ({ viewportClass, trackClass, slideClass, titleClass, imageClass, viewAllClass, footer }) => {
   const viewportRef = useRef(null);
   const trackRef = useRef(null);
   const pointerStart = useRef(null);
   const [activeSlide, setActiveSlide] = useState(0);
   const [slideStep, setSlideStep] = useState(0);
-  const [maxSlide, setMaxSlide] = useState(portfolioItems.length - 1);
+  const [maxSlide, setMaxSlide] = useState(portfolioItems.length - 2);
   const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -71,7 +131,7 @@ const PortfolioCarousel = ({ viewportClass, trackClass, slideClass, titleClass, 
       const firstSlide = track.firstElementChild;
       const styles = window.getComputedStyle(track);
       const step = firstSlide.getBoundingClientRect().width + Number.parseFloat(styles.columnGap || styles.gap || "0");
-      const maxIndex = portfolioItems.length - 1;
+      const maxIndex = portfolioItems.length - 2;
       setSlideStep(step);
       setMaxSlide(maxIndex);
       setActiveSlide((index) => Math.min(index, maxIndex));
@@ -89,11 +149,13 @@ const PortfolioCarousel = ({ viewportClass, trackClass, slideClass, titleClass, 
   const handlePointerDown = (event) => {
     pointerStart.current = event.clientX;
     setIsDragging(true);
-    event.currentTarget.setPointerCapture?.(event.pointerId);
   };
 
   const handlePointerMove = (event) => {
     if (pointerStart.current === null || !slideStep) return;
+    if (Math.abs(event.clientX - pointerStart.current) > 4 && !event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    }
     const baseOffset = -activeSlide * slideStep;
     const requestedOffset = baseOffset + event.clientX - pointerStart.current;
     const minimumOffset = Math.max(-maxSlide * slideStep, baseOffset - slideStep);
@@ -117,14 +179,14 @@ const PortfolioCarousel = ({ viewportClass, trackClass, slideClass, titleClass, 
     <>
       <div ref={viewportRef} className={`${viewportClass} touch-pan-y`} onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={() => { pointerStart.current = null; setDragOffset(0); setIsDragging(false); }}>
         <div ref={trackRef} className={`flex ${isDragging ? "" : "transition-transform duration-500 ease-out"} ${trackClass}`} style={{ transform: `translateX(${-activeSlide * slideStep + dragOffset}px)` }}>
-          {portfolioItems.map((video) => video.isViewAll ? (
+          {portfolioItems.map((video, index) => video.isViewAll ? (
             <article className={`${slideClass} flex select-none items-center justify-center`} key={video.title}>
-              <button type="button" className={`${viewAllClass} cursor-pointer text-left transition-colors duration-200 hover:text-[#fcbe17]`}>View<br />All.</button>
+              <button type="button" className={`${viewAllClass} cursor-pointer text-left transition-colors duration-200 hover:text-[#fcbe17] focus:text-[#fcbe17] active:text-[#fcbe17] focus-visible:text-[#fcbe17] focus-visible:outline-none`}>View<br />All.</button>
             </article>
           ) : (
             <article className={`${slideClass} select-none`} key={video.title}>
               <h3 className={titleClass}>{video.title}</h3>
-              <img className={imageClass} src={video.image} alt={`${video.title} video project`} draggable="false" />
+              <PortfolioVideo className={imageClass} src={video.video} title={video.title} isActive={index === activeSlide} />
             </article>
           ))}
         </div>
@@ -159,7 +221,7 @@ const TabletVideoPortfolioSection = ({ onLetsTalk }) => (
     <div className="relative ml-[2.6%] w-[97.4%]">
       <div className="flex items-center gap-5 text-[32px] leading-none font-medium tracking-[-0.04em] text-black"><img className="h-[42px] w-[42px] object-contain" src={play} alt="" />Video Production</div>
       <TalkBadge className="top-[-21px] left-[85%] w-[82px]" defaultImage={talkCircleBlue} hoverImage={talkCircleYellow} onClick={onLetsTalk} />
-      <div className="mt-[75px]"><PortfolioCarousel viewportClass="overflow-hidden" trackClass="gap-[4.2vw]" slideClass="w-[49.5vw] shrink-0" titleClass="mb-[42px] whitespace-nowrap text-[64px] leading-none font-black tracking-[-0.055em]" imageClass="aspect-[712/400] h-auto w-full rounded-lg object-cover object-center" viewAllClass="text-[9vw] leading-[1.1] font-black tracking-[-0.06em] text-black underline decoration-[0.06em] underline-offset-[0.18em]" footer={() => <p className="mt-1 text-[13px] text-[#526e87]">*Drag left or right to view one video at a time. Click to toggle sound</p>} /></div>
+      <div className="mt-[75px]"><PortfolioCarousel viewportClass="overflow-hidden" trackClass="gap-[4.2vw]" slideClass="w-[49.5vw] shrink-0" titleClass="mb-[42px] whitespace-nowrap text-[64px] leading-none font-black tracking-[-0.055em]" imageClass="aspect-[712/400] h-auto w-full rounded-lg object-cover object-center" viewAllClass="-translate-x-[5.3vw] translate-y-[7.5vw] text-[9vw] leading-[1.1] font-black tracking-[-0.06em] text-black underline decoration-[0.06em] underline-offset-[0.18em]" footer={() => <p className="mt-1 text-[13px] text-[#526e87]">*Drag left or right to view one video at a time. Click to toggle sound</p>} /></div>
     </div>
   </section>
 );
@@ -169,9 +231,11 @@ const MobileVideoPortfolioSection = ({ onLetsTalk }) => (
     <div className="ml-[5%] w-[95%]">
       <img className="h-[15vw] w-[15vw] object-contain" src={play} alt="" />
       <h2 className="mt-[2.6vh] text-[9vw] leading-none font-normal tracking-[-0.055em] text-[#526e87]">Video Production</h2>
-      <div className="mt-[5.4vh]"><PortfolioCarousel viewportClass="overflow-hidden" trackClass="gap-[4vw]" slideClass="w-[83vw] shrink-0" titleClass="mb-[6vw] text-[9vw] leading-none font-black tracking-[-0.06em] text-[#526e87]" imageClass="aspect-[712/400] w-full rounded-[8px] object-cover" viewAllClass="text-[18vw] leading-[1.1] font-black tracking-[-0.06em] text-black underline decoration-[0.06em] underline-offset-[0.18em]" footer={({ previous, next, isFirst, isLast }) => <div className="mt-[3.2vh] flex items-center whitespace-nowrap"><div className="flex shrink-0 items-center gap-[6.5vw]"><button className="block border-0 bg-transparent p-0" type="button" aria-label="Previous video" onClick={previous} disabled={isFirst}><img className="block h-[7.5vw] w-[7.5vw]" src={mobilePreviousArrow} alt="" /></button><button className="block border-0 bg-transparent p-0" type="button" aria-label="Next video" onClick={next} disabled={isLast}><img className="block h-[7.5vw] w-[7.5vw]" src={mobileNextArrow} alt="" /></button></div><p className="ml-[10vw] text-[3vw] leading-none tracking-[-0.04em] text-[#526e87]">*Drag to play the next Video. Tap to toggle sound</p></div>} /></div>
+      <div className="mt-[5.4vh]"><PortfolioCarousel viewportClass="overflow-hidden" trackClass="gap-[4vw]" slideClass="w-[83vw] shrink-0" titleClass="mb-[6vw] text-[9vw] leading-none font-black tracking-[-0.06em] text-[#526e87]" imageClass="aspect-[712/400] w-full rounded-[8px] object-cover" viewAllClass="-translate-x-[39vw] translate-y-[7vw] text-[18vw] leading-[1.1] font-black tracking-[-0.06em] text-black underline decoration-[0.06em] underline-offset-[0.18em]" footer={({ previous, next, isFirst, isLast }) => <div className="mt-[3.2vh] flex items-center whitespace-nowrap"><div className="flex shrink-0 items-center gap-[6.5vw]"><button className="block border-0 bg-transparent p-0" type="button" aria-label="Previous video" onClick={previous} disabled={isFirst}><img className="block h-[7.5vw] w-[7.5vw]" src={mobilePreviousArrow} alt="" /></button><button className="block border-0 bg-transparent p-0" type="button" aria-label="Next video" onClick={next} disabled={isLast}><img className="block h-[7.5vw] w-[7.5vw]" src={mobileNextArrow} alt="" /></button></div><p className="ml-[10vw] text-[3vw] leading-none tracking-[-0.04em] text-[#526e87]">*Drag to play the next Video. Tap to toggle sound</p></div>} /></div>
     </div>
-    <button type="button" className="mx-auto mt-[9vw] block w-[28vw] cursor-pointer border-0 bg-transparent p-0" onClick={onLetsTalk}><img className="block w-full" src={mobileTalk} alt="Let's talk" /></button>
+    <button type="button" className="relative mx-auto mt-[9vw] block aspect-square w-[28vw] cursor-pointer border-0 bg-transparent p-0" onClick={onLetsTalk}>
+      <img className="mobile-talk--shadow-pulse absolute top-0 left-0 h-[90.91%] w-[90.91%]" src={mobileTalkShadowless} alt="Let's talk" />
+    </button>
   </section>
 );
 
