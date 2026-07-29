@@ -15,9 +15,9 @@ import { primary_navigation } from "../data/navigation";
 
 const mobileSocialIcons = [menuYoutube, menuVimeo, menuInstagram, menuPinterest, menuLinkedIn, menuFacebook, menuX, menuTumblr];
 
-const Navigation = ({ desktop = false, tablet = false, compactDesktop = false }) => {
+const Navigation = ({ desktop = false, tablet = false, compactDesktop = false, currentPage = "Home" }) => {
   const [hoveredLabel, setHoveredLabel] = useState(null);
-  const activeLabel = hoveredLabel || "Home";
+  const activeLabel = hoveredLabel || currentPage;
 
   return (
     <div
@@ -25,10 +25,10 @@ const Navigation = ({ desktop = false, tablet = false, compactDesktop = false })
     >
       <img className={desktop ? "block w-[104px]" : tablet ? "block w-[65px] portrait:w-[6.35vw]" : "block w-[65px]"} src={logo} alt="Pocket Creatives" />
       <div
-        className={`flex items-center font-medium tracking-[-0.02em] ${desktop ? "gap-[45px] text-[18px]" : tablet ? "gap-[32px] text-[14px] portrait:gap-[3.1vw] portrait:text-[1.37vw]" : compactDesktop ? "gap-[44px] text-[12px]" : "gap-[25px] text-[12px]"}`}
+        className={`flex items-center font-medium tracking-[-0.02em] text-[#0b0b0b] ${desktop ? "gap-[45px] text-[18px]" : tablet ? "gap-[32px] text-[14px] portrait:gap-[3.1vw] portrait:text-[1.37vw]" : compactDesktop ? "gap-[44px] text-[12px]" : "gap-[25px] text-[12px]"}`}
       >
         {primary_navigation.map(({ label, href }) => {
-          const isActive = label === "Home" || label === activeLabel;
+          const isActive = label === activeLabel;
           const pillColor = isActive ? "before:bg-[#fcbe17]" : label === "Contact" ? "before:bg-[#32d6ff]" : "";
           const pillSize = desktop
             ? "before:-top-2.5 before:-right-4 before:-bottom-2.5 before:-left-4 before:rounded-[22px]"
@@ -67,7 +67,7 @@ const MobileHeaderBar = ({ menuIsOpen, onMenuToggle }) => (
   </div>
 );
 
-const Header = () => {
+const Header = ({ currentPage = "Home" }) => {
   const [menuIsOpen, setMenuIsOpen] = useState(false);
 
   React.useEffect(() => {
@@ -81,10 +81,10 @@ const Header = () => {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 bg-transparent pt-[18px] pb-[10px] max-[767px]:absolute max-[767px]:pt-[4vw]">
-      <div className="max-[1600px]:hidden"><Navigation desktop /></div>
-      <div className="hidden min-[1025px]:block min-[1601px]:hidden pointer-coarse:hidden"><Navigation compactDesktop /></div>
-      <div className="hidden min-[768px]:block min-[1025px]:hidden"><Navigation tablet /></div>
-      <div className="hidden min-[1025px]:pointer-coarse:block"><Navigation tablet /></div>
+      <div className="max-[1600px]:hidden"><Navigation desktop currentPage={currentPage} /></div>
+      <div className="hidden min-[1025px]:block min-[1601px]:hidden pointer-coarse:hidden"><Navigation compactDesktop currentPage={currentPage} /></div>
+      <div className="hidden min-[768px]:block min-[1025px]:hidden"><Navigation tablet currentPage={currentPage} /></div>
+      <div className="hidden min-[1025px]:pointer-coarse:block"><Navigation tablet currentPage={currentPage} /></div>
       <MobileHeaderBar menuIsOpen={menuIsOpen} onMenuToggle={() => setMenuIsOpen((isOpen) => !isOpen)} />
 
         <div className={`fixed inset-0 z-[70] hidden h-[100dvh] min-h-full overflow-y-auto bg-[#f4f4f3] transition-opacity duration-500 max-[767px]:block ${menuIsOpen ? "visible pointer-events-auto opacity-100" : "invisible pointer-events-none opacity-0"}`} aria-hidden={!menuIsOpen}>

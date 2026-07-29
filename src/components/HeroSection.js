@@ -45,8 +45,8 @@ const HeroVideo = ({ className }) => {
   );
 };
 
-const ClientLogoCarousel = ({ cardClass, imageClass }) => {
-  const [showAlternate, setShowAlternate] = useState(false);
+export const ClientLogoCarousel = ({ cardClass, imageClass, initialAlternate = false }) => {
+  const [showAlternate, setShowAlternate] = useState(initialAlternate);
 
   useEffect(() => {
     const interval = window.setInterval(() => setShowAlternate((visible) => !visible), 5000);
